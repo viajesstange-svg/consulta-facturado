@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a3164">
+<meta name="color-scheme" content="only light">
+<meta name="robots" content="noindex">
+<title>Consulta Facturado</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Facturado">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+[hidden] { display: none !important; }
+:root {
+  color-scheme: only light;
+  --azul: #0a3164; --naranjo: #d9661f; --naranjo-osc: #bf5615; --fondo: #edf0f5; --campo: #f6f8fb;
+  --texto: #142542; --suave: #5d6a80; --linea: #d6dde8; --error: #c62f2f; --error-suave: #fcecea;
+  --titulo: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+  --cuerpo: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--fondo); color: var(--texto); font: 16px/1.4 var(--cuerpo); }
+button, input { font: inherit; color: inherit; }
+.app { max-width: 440px; min-height: 100%; margin: 0 auto; background: #fff; display: flex; flex-direction: column; }
+header { background: var(--azul); color: #fff; padding: calc(18px + env(safe-area-inset-top, 0px)) 16px 18px; }
+h1 { font: 700 26px/1.1 var(--titulo); margin: 0; }
+header p { margin: 4px 0 0; color: #c9d6ea; font-size: 15px; }
+main { padding: 20px 16px calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 20px; flex: 1; }
+label { display: block; font-weight: 600; color: var(--azul); margin-bottom: 6px; }
+#tracto { width: 100%; height: 68px; border: 2px solid var(--linea); border-radius: 12px; background: var(--campo); padding: 0 16px; font: 700 34px var(--titulo); font-variant-numeric: tabular-nums; }
+#tracto::placeholder { color: #a3aebf; font-weight: 600; }
+#tracto:focus { outline: none; border-color: var(--azul); background: #fff; }
+.principal { width: 100%; height: 56px; margin-top: 12px; border: 0; border-radius: 12px; background: var(--naranjo); color: #fff; font-weight: 700; font-size: 18px; cursor: pointer; }
+.principal:active { background: var(--naranjo-osc); }
+.principal:disabled { opacity: .65; }
+button:focus-visible { outline: 3px solid #7fa6dd; outline-offset: 2px; }
+#resultado { border: 1px solid var(--linea); border-radius: 14px; overflow: hidden; }
+.res-cab { background: var(--campo); border-bottom: 1px solid var(--linea); padding: 12px 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.res-cab b { font: 700 22px var(--titulo); color: var(--azul); }
+.res-cab span { color: var(--suave); }
+.res-km { padding: 20px 16px 16px; }
+.res-km p { margin: 0; color: var(--suave); }
+.km { font: 700 clamp(44px, 16vw, 64px)/1.05 var(--titulo); color: var(--texto); font-variant-numeric: tabular-nums; margin: 2px 0 8px; }
+.km small { font-size: .42em; color: var(--suave); font-weight: 600; }
+.acciones { display: flex; gap: 8px; padding: 0 16px 16px; }
+.sec { flex: 1; min-height: 48px; border: 1px solid var(--linea); background: #fff; border-radius: 10px; font-weight: 600; color: var(--azul); cursor: pointer; }
+.sec:active { background: var(--campo); }
+.res-km #r-fecha { color: var(--texto); font-weight: 600; font-size: 18px; }
+#error { background: var(--error-suave); color: var(--error); border-radius: 12px; padding: 14px 16px; font-weight: 600; }
+.cab-rec { display: flex; justify-content: space-between; align-items: center; }
+h2 { font-size: 16px; font-weight: 600; margin: 0; color: var(--azul); }
+.borrar { border: 0; background: none; color: var(--suave); min-height: 44px; padding: 0 4px; cursor: pointer; text-decoration: underline; }
+#lista { display: flex; flex-wrap: wrap; gap: 8px; }
+#lista button { min-height: 46px; min-width: 76px; padding: 0 16px; border: 1px solid var(--linea); border-radius: 10px; background: var(--campo); font: 700 19px var(--titulo); cursor: pointer; font-variant-numeric: tabular-nums; }
+#lista button:active { background: #dfe7f3; }
+.fila { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; }
+#tracto, #mes, #clave { width: 100%; height: 60px; border: 2px solid var(--linea); border-radius: 12px; background: var(--campo); padding: 0 12px; font: 700 26px var(--titulo); color: var(--texto); }
+#mes { font-size: 19px; }
+#mes:focus, #clave:focus { outline: none; border-color: var(--azul); }
+.monto { font: 700 clamp(38px, 12vw, 48px)/1.1 var(--titulo); font-variant-numeric: tabular-nums; margin: 2px 0 12px; }
+.comp { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--linea); }
+.comp span { color: var(--suave); }
+.comp b { font-variant-numeric: tabular-nums; text-align: right; }
+.det { padding: 6px 0; font-size: 15px; } .det b { font-weight: 600; }
+.fuerte { border-top: 2px solid var(--azul); margin-top: 6px; }
+.sube { color: #177a43; } .baja { color: var(--error); }
+.aviso { background: #fff4dc; color: #6b4a00; border-radius: 10px; padding: 12px 14px; font-size: 15px; margin: 0 0 12px !important; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 15px; margin-top: 6px; }
+th { font-weight: 600; color: var(--suave); text-align: right; padding: 6px 4px; border-bottom: 1px solid var(--linea); }
+td { text-align: right; padding: 8px 4px; border-bottom: 1px solid var(--linea); }
+th:first-child, td:first-child { text-align: left; }
+tr.sel td { background: var(--campo); font-weight: 700; }
+.pie { margin-top: auto; border-top: 1px solid var(--linea); padding-top: 12px; color: var(--suave); font-size: 14px; }
+.pie p { margin: 0; } .pie .borrar { margin-right: 16px; }
+.nota { color: var(--suave); margin: 0 0 16px; }
+#carga .principal { display: flex; align-items: center; justify-content: center; }
+#carga ul { margin: 12px 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>Consulta Facturado</h1><p>Neto de Copec por equipo</p></header>
+  <main>
+    <form id="acceso" hidden>
+      <p class="nota">Escribe la clave una sola vez. Queda guardada en este teléfono.</p>
+      <label for="clave">Clave</label>
+      <input id="clave" type="password" autocomplete="off">
+      <button class="principal" id="entrar" type="submit">Entrar</button>
+    </form>
+    <form id="form" autocomplete="off" hidden>
+      <div class="fila">
+        <div><label for="tracto">Equipo</label><input id="tracto" inputmode="numeric" maxlength="6" enterkeyhint="search"></div>
+        <div><label for="mes">Mes</label><select id="mes"></select></div>
+      </div>
+      <button class="principal" type="submit">Consultar</button>
+    </form>
+    <div id="error" role="alert" hidden></div>
+    <section id="resultado" aria-live="polite" hidden>
+      <div class="res-cab"><b id="r-equipo"></b><span id="r-viajes"></span></div>
+      <div class="res-km" id="cuerpo"></div>
+    </section>
+    <section id="recientes" hidden>
+      <div class="cab-rec"><h2>Consultados hace poco</h2><button class="borrar" id="borrar" type="button">Borrar</button></div>
+      <div id="lista"></div>
+    </section>
+    <section id="anio" hidden></section>
+    <section id="carga" hidden>
+      <h2>Cargar liquidación de Copec</h2>
+      <p class="nota">Elige el Excel mensual de Copec, el mismo que subes a Control de Viajes. Si el mes ya estaba, se reemplaza.</p>
+      <label class="principal" for="archivo" id="elegir" style="color:#fff">Elegir archivo</label>
+      <input id="archivo" type="file" accept=".xlsx,.xls,.json" multiple style="position:absolute;opacity:0;width:1px;height:1px">
+      <div id="revision" hidden><ul id="resumen"></ul><button class="principal" id="guardar" type="button">Guardar</button></div>
+      <p><button class="borrar" id="cerrar-carga" type="button">Volver a la consulta</button></p>
+    </section>
+    <div class="pie" id="pie" hidden><p id="estado"></p><button class="borrar" id="abrir-carga" type="button">Cargar Excel de Copec</button><button class="borrar" id="salir" type="button">Salir</button></div>
+  </main>
+</div>
+<script>
+// Los montos no están en esta página: se piden a la planilla con la clave y quedan guardados solo en este teléfono.
+const API = "https://script.google.com/macros/s/AKfycbyOorimza3ftLqBpM69TTmSP5PGK-xcDe8Q8n3QfG-2mth0l0oEeUQtDx70427o4Ueo/exec";
+const XLSX_URL = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js", XLSX_SRI = "sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==";
+// Meses en que Copec pagó una parte aparte, sin detalle por equipo
+const INCOMPLETOS = { "2026-09": 1, "2026-10": 1 };
+const TXT_INCOMPLETO = "Copec pagó una parte aparte por la migración S/4HANA y no viene repartida por equipo.";
+const $ = id => document.getElementById(id);
+const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+const K_CLAVE = "facturado-clave", K_DATOS = "facturado-datos", K_REC = "facturado-recientes";
+const pesos = n => { const r = Math.round(n); return (r < 0 ? "-$" : "$") + String(Math.abs(r)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); };
+const nombre = m => MESES[+m.slice(5) - 1] + " " + m.slice(0, 4);
+const anterior = m => (+m.slice(0, 4) - 1) + m.slice(4);
+const leer = (k, x) => { try { return JSON.parse(localStorage.getItem(k)) ?? x; } catch (e) { return x; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let clave = leer(K_CLAVE, ""), D = null, consultado = false, pendientes = null;
+
+function el(tag, clase, texto) { const e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; }
+function mostrarError(m) { $("error").textContent = m; $("error").hidden = !m; }
+async function llamar(datos) {
+  const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), 45000);
+  try {
+    const r = await fetch(API, { method: "POST", body: JSON.stringify({ ...datos, clave }), signal: corte.signal, cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return await r.json();
+  } finally { clearTimeout(reloj); }
+}
+function usar(filas, cuando) {
+  D = { cuando, eq: {}, meses: [...new Set(filas.map(f => f[0]))].sort() };
+  filas.forEach(f => { (D.eq[f[1]] = D.eq[f[1]] || {})[f[0]] = { viajes: f[2], fletes: f[3], vacio: f[4], recargos: f[5], neto: f[6] }; });
+  const antes = $("mes").value, ultimo = D.meses.at(-1);
+  $("mes").replaceChildren(...D.meses.slice().reverse().map(m => new Option(nombre(m), m)));
+  $("mes").value = consultado && D.meses.includes(antes) ? antes : ultimo || "";
+  pintarEstado();
+}
+function pintarEstado(extra) {
+  $("estado").textContent = (D && D.meses.length ? "Montos hasta " + nombre(D.meses.at(-1)).toLowerCase() + ". " : "Todavía no hay montos cargados. ") + (extra || (D && D.cuando ? "Revisado el " + D.cuando + "." : ""));
+}
+function pantalla(p) {
+  $("acceso").hidden = p !== "acceso"; $("form").hidden = $("pie").hidden = p !== "consulta"; $("carga").hidden = p !== "carga";
+  $("resultado").hidden = $("anio").hidden = true; mostrarError("");
+  if (p === "consulta") pintarRecientes(); else $("recientes").hidden = true;
+}
+function olvidar() { [K_CLAVE, K_DATOS, K_REC].forEach(k => localStorage.removeItem(k)); clave = ""; D = null; consultado = false; $("clave").value = ""; $("tracto").value = ""; pantalla("acceso"); }
+
+// Trae los montos nuevos por detrás; mientras tanto se responde con los guardados
+async function actualizar() {
+  try {
+    const d = await llamar({ accion: "facturado" });
+    if (!d.ok) { if (d.clave === false) { olvidar(); mostrarError("La clave cambió. Escríbela de nuevo."); } else pintarEstado(d.error); return d; }
+    const cuando = new Date().toLocaleDateString("es-CL", { day: "2-digit", month: "2-digit", year: "numeric" });
+    guardar(K_DATOS, { filas: d.filas, cuando }); usar(d.filas, cuando);
+    if (consultado && !$("resultado").hidden) consultar();
+    return d;
+  } catch (e) { pintarEstado("Sin conexión: se muestran los montos guardados."); return null; }
+}
+function diferencia(a, b) {
+  if (a == null || b == null || b <= 0) return ["Sin comparación", ""];
+  const d = a - b, q = Math.round(d / b * 1000) / 10, s = d > 0 ? "+" : "";
+  return [s + pesos(d) + " (" + (q > 0 ? "+" : "") + q.toFixed(1).replace("-0.0", "0.0").replace(".", ",") + "%)", d >= 0 ? "sube" : "baja"];
+}
+function linea(t, v, clase, claseV) { const f = el("div", "comp " + (clase || "")); f.append(el("span", "", t), el("b", claseV || "", v)); return f; }
+function consultar() {
+  const e = $("tracto").value.trim(), m = $("mes").value, q = D && D.eq[e];
+  $("resultado").hidden = $("anio").hidden = true; mostrarError("");
+  if (!e) { mostrarError("Escribe el número del equipo."); return; }
+  if (!q) { mostrarError(D && D.meses.length ? "El equipo " + e + " no aparece en las liquidaciones de Copec." : "Todavía no hay montos cargados."); return; }
+  consultado = true;
+  const a = q[m], b = q[anterior(m)], neto = x => q[x] ? q[x].neto : null, y = m.slice(0, 4), c = $("cuerpo");
+  const sin = x => D.meses.includes(x) ? "Sin viajes" : "Sin datos";
+  $("r-equipo").textContent = "Equipo " + e; $("r-viajes").textContent = a ? a.viajes + (a.viajes === 1 ? " viaje" : " viajes") : "";
+  c.replaceChildren();
+  const inc = [m, anterior(m)].filter(x => INCOMPLETOS[x]);
+  if (inc.length) c.append(el("p", "aviso", inc.map(nombre).join(" y ") + " está incompleto. " + TXT_INCOMPLETO));
+  c.append(el("p", "", nombre(m)), el("div", "monto", a ? pesos(a.neto) : sin(m)));
+  if (a) {
+    c.append(linea("Fletes", pesos(a.fletes), "det"));
+    if (a.vacio) c.append(linea("Flete vacío", pesos(a.vacio), "det"));
+    if (a.recargos) c.append(linea("Recargos y descuentos", pesos(a.recargos), "det", a.recargos < 0 ? "baja" : ""));
+  }
+  const [t, ct] = diferencia(a ? a.neto : null, b ? b.neto : null);
+  c.append(linea(nombre(anterior(m)), b ? pesos(b.neto) : sin(anterior(m)), "fuerte"), linea("Diferencia", t, "", ct));
+
+  const ms = MESES.map((_, i) => y + "-" + String(i + 1).padStart(2, "0")).filter(x => x <= m);
+  const suma = f => ms.reduce((s, x) => s + (neto(f(x)) || 0), 0), sa = suma(x => x), sb = suma(anterior);
+  const tabla = el("table"), fila = (vals, clase, tag) => { const r = el("tr", clase); vals.forEach(v => r.append(el(tag || "td", "", v))); tabla.append(r); };
+  const v = x => (q[x] ? pesos(neto(x)) : "–") + (INCOMPLETOS[x] ? " *" : "");
+  fila(["Mes", y - 1, y], "", "th");
+  ms.forEach(x => fila([MESES[+x.slice(5) - 1], v(anterior(x)), v(x)], x === m ? "sel" : ""));
+  fila(["Total", pesos(sb), pesos(sa)], "sel");
+  const [ta, ca] = diferencia(sa, sb);
+  $("anio").replaceChildren(el("h2", "", "Enero a " + MESES[+m.slice(5) - 1].toLowerCase()), tabla, linea("Diferencia", ta, "", ca));
+  if (ms.some(x => INCOMPLETOS[x] || INCOMPLETOS[anterior(x)])) $("anio").append(el("p", "nota", "* Mes incompleto. " + TXT_INCOMPLETO));
+  $("resultado").hidden = $("anio").hidden = false;
+  guardar(K_REC, [e, ...leer(K_REC, []).filter(x => x !== e)].slice(0, 8)); pintarRecientes();
+}
+function pintarRecientes() {
+  const l = leer(K_REC, []);
+  $("recientes").hidden = !l.length;
+  $("lista").replaceChildren(...l.map(t => { const b = el("button", "", t); b.type = "button"; b.onclick = () => { $("tracto").value = t; consultar(); scrollTo(0, 0); }; return b; }));
+}
+
+// ---------- Carga del Excel mensual ----------
+function cargarLector() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((ok, mal) => { const s = el("script"); s.src = XLSX_URL; s.integrity = XLSX_SRI; s.crossOrigin = "anonymous"; s.onload = ok; s.onerror = () => mal(new Error("No se pudo cargar el lector de Excel. Revisa internet.")); document.head.append(s); });
+}
+const llano = h => String(h).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const num = v => +v || 0;
+function mesDe(v) {
+  if (v instanceof Date) return v.getFullYear() + "-" + String(v.getMonth() + 1).padStart(2, "0");
+  if (typeof v === "number" && v > 40000 && v < 60000) return new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 864e5).toISOString().slice(0, 7);
+  const s = String(v).trim(); let m = s.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/); if (m) return m[3] + "-" + m[2].padStart(2, "0");
+  m = s.match(/^(\d{4})-(\d{2})-\d{2}/); return m ? m[1] + "-" + m[2] : null;
+}
+// Misma lectura que Control de Viajes: una entrega puede venir en varias filas
+function leerCopec(buf) {
+  const wb = XLSX.read(buf, { type: "array", cellDates: true });
+  const filas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: "" });
+  const hi = filas.findIndex(r => r.some(c => llano(c) === "vehiculo"));
+  if (hi < 0) throw new Error("no es la liquidación de Copec (falta la columna Vehículo).");
+  const H = filas[hi].map(llano), col = (...n) => { for (const x of n) { const i = H.indexOf(x); if (i >= 0) return i; } return -1; };
+  const ix = { veh: col("vehiculo"), tr: col("transporte"), en: H.findIndex(h => h.startsWith("nentrega") || h === "entrega"), de: col("denominacion", "desczonadetransportedestino"),
+    fe: col("fecha", "fechacreaciontransporte"), vi: col("viajes"), neto: H.findIndex(h => h === "totalapagar" || h === "preciofinal"), pb: col("preciobase"), fv: col("fletevacio"),
+    rc: col("recargoadicional"), ra: col("recargoacuerdos"), rl: col("recargolibro"), rm: col("recargomanual") };
+  for (const [k, n] of [["tr", "Transporte"], ["fe", "Fecha"], ["de", "Denominación"], ["neto", "Total a pagar"]]) if (ix[k] < 0) throw new Error("falta la columna " + n + ".");
+  const v = (r, i) => i >= 0 ? num(r[i]) : 0, ent = {}, cuenta = {};
+  for (const r of filas.slice(hi + 1)) {
+    const veh = +r[ix.veh], mes = mesDe(r[ix.fe]); if (!veh || !mes) continue;
+    const k = r[ix.tr] + "|" + (ix.en >= 0 ? r[ix.en] : "");
+    let x = ent[k]; if (!x) { x = ent[k] = { veh, vi: 0, viaje: r[ix.tr] + "|" + String(r[ix.de]).trim(), pb: 0, fv: 0, neto: 0 }; cuenta[mes] = (cuenta[mes] || 0) + 1; }
+    x.vi = Math.max(x.vi, v(r, ix.vi)); x.pb += v(r, ix.pb); x.fv += v(r, ix.fv); x.neto += v(r, ix.neto);
+  }
+  const lista = Object.values(ent); if (!lista.length) throw new Error("no trae viajes.");
+  if (ix.vi < 0) { const vistos = new Set(); lista.forEach(x => { x.vi = vistos.has(x.viaje) ? 0 : 1; vistos.add(x.viaje); }); }
+  const orden = Object.entries(cuenta).sort((a, b) => b[1] - a[1]), mes = orden[0][0];
+  if (orden[0][1] < lista.length * 0.8) throw new Error("trae varios meses juntos. Usa el Excel de un solo mes.");
+  const eq = {};
+  lista.forEach(x => { const o = eq[x.veh] = eq[x.veh] || [mes, String(x.veh), 0, 0, 0, 0, 0]; if (x.vi) o[2]++; o[3] += x.pb; o[4] += x.fv; o[6] += x.neto; });
+  return Object.values(eq).map(o => { o[3] = Math.round(o[3]); o[4] = Math.round(o[4]); o[6] = Math.round(o[6]); o[5] = o[6] - o[3] - o[4]; return o; });
+}
+$("archivo").onchange = async () => {
+  const fs = [...$("archivo").files]; $("archivo").value = ""; if (!fs.length) return;
+  mostrarError(""); $("revision").hidden = true; $("elegir").textContent = "Leyendo…"; pendientes = null;
+  const meses = {};
+  try {
+    for (const f of fs) {
+      let filas;
+      try {
+        if (/\.json$/i.test(f.name)) filas = JSON.parse(await f.text()).filas; else { await cargarLector(); filas = leerCopec(await f.arrayBuffer()); }
+        if (!Array.isArray(filas) || !filas.length) throw new Error("no trae montos.");
+      } catch (e) { throw new Error(f.name + ": " + e.message); }
+      const suyos = {}; filas.forEach(r => (suyos[r[0]] = suyos[r[0]] || []).push(r));
+      for (const m in suyos) { if (meses[m]) throw new Error(nombre(m) + " viene en más de un archivo."); meses[m] = suyos[m]; }
+    }
+    pendientes = Object.values(meses).flat();
+    $("resumen").replaceChildren(...Object.keys(meses).sort().map(m => el("li", "", nombre(m) + ": " + pesos(meses[m].reduce((s, r) => s + r[6], 0)) + " en " + meses[m].length + " equipos" + (D && D.meses.includes(m) ? " (reemplaza lo que había)" : ""))));
+    $("revision").hidden = false;
+  } catch (e) { mostrarError(e.message); }
+  $("elegir").textContent = "Elegir archivo";
+};
+$("guardar").onclick = async () => {
+  $("guardar").disabled = true; $("guardar").textContent = "Guardando…"; mostrarError("");
+  try {
+    const d = await llamar({ accion: "cargarFacturado", filas: pendientes });
+    if (!d.ok) mostrarError(d.error || "No se pudo guardar.");
+    else { pendientes = null; $("revision").hidden = true; consultado = false; pantalla("consulta"); pintarEstado("Montos guardados. Actualizando…"); await actualizar(); }
+  } catch (e) { mostrarError("No se pudo confirmar la carga. Revisa internet e intenta de nuevo; repetirla no duplica montos."); }
+  $("guardar").disabled = false; $("guardar").textContent = "Guardar";
+};
+
+$("acceso").onsubmit = async e => {
+  e.preventDefault(); clave = $("clave").value.trim(); if (!clave) { mostrarError("Escribe la clave."); return; }
+  mostrarError(""); $("entrar").disabled = true; $("entrar").textContent = "Entrando…";
+  try {
+    const d = await llamar({ accion: "facturado" });
+    if (!d.ok) { clave = ""; mostrarError(d.error || "No se pudo entrar."); }
+    else {
+      const cuando = new Date().toLocaleDateString("es-CL", { day: "2-digit", month: "2-digit", year: "numeric" });
+      guardar(K_CLAVE, clave); guardar(K_DATOS, { filas: d.filas, cuando }); $("clave").value = ""; pantalla("consulta"); usar(d.filas, cuando);
+    }
+  } catch (x) { clave = ""; mostrarError("Sin conexión con la planilla. Revisa internet e intenta de nuevo."); }
+  $("entrar").disabled = false; $("entrar").textContent = "Entrar";
+};
+$("form").onsubmit = e => { e.preventDefault(); $("tracto").blur(); consultar(); };
+$("mes").onchange = () => { if ($("tracto").value.trim()) consultar(); };
+$("tracto").onfocus = () => $("tracto").select();
+$("borrar").onclick = () => { guardar(K_REC, []); pintarRecientes(); };
+$("abrir-carga").onclick = () => { $("revision").hidden = true; pantalla("carga"); };
+$("cerrar-carga").onclick = () => pantalla("consulta");
+$("salir").onclick = () => { if (confirm("Se borrarán la clave y los montos de este teléfono. ¿Salir?")) olvidar(); };
+
+if (clave) { const g = leer(K_DATOS, null); pantalla("consulta"); if (g) usar(g.filas, g.cuando); actualizar(); } else pantalla("acceso");
+// Si la app queda abierta en segundo plano, revisa si hay montos nuevos al volver (máximo cada 10 minutos)
+let ultima = Date.now();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && clave && $("carga").hidden && Date.now() - ultima > 6e5) { ultima = Date.now(); actualizar(); } });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
