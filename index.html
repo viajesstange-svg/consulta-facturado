@@ -70,6 +70,7 @@ h2 { font-size: 16px; font-weight: 600; margin: 0; color: var(--azul); }
 .comp span { color: var(--suave); }
 .comp b { font-variant-numeric: tabular-nums; text-align: right; }
 .det { padding: 6px 0; font-size: 15px; } .det b { font-weight: 600; }
+.gris b { color: var(--suave); font-weight: 400; }
 .fuerte { border-top: 2px solid var(--azul); margin-top: 6px; }
 .sube { color: #177a43; } .baja { color: var(--error); }
 .aviso { background: #fff4dc; color: #6b4a00; border-radius: 10px; padding: 12px 14px; font-size: 15px; margin: 0 0 12px !important; }
@@ -87,7 +88,7 @@ tr.sel td { background: var(--campo); font-weight: 700; }
 </head>
 <body>
 <div class="app">
-  <header><h1>Consulta Facturado</h1><p>Neto de Copec por equipo</p></header>
+  <header><h1>Consulta Facturado</h1><p>Facturado mensual por equipo</p></header>
   <main>
     <form id="acceso" hidden>
       <p class="nota">Escribe la clave una sola vez. Queda guardada en este teléfono.</p>
@@ -150,9 +151,12 @@ async function llamar(datos) {
     return await r.json();
   } finally { clearTimeout(reloj); }
 }
+// Equipos que se muestran completos: con sus recargos y sin restar descuentos de Copec
+const COMPLETOS = ["616", "4326", "4330", "8982", "8405", "8675", "8888", "8976", "4061", "8975", "8215"];
+// Los demás: fletes + flete vacío. Los recargos no se suman; los descuentos de Copec sí se restan.
 function usar(filas, cuando) {
   D = { cuando, eq: {}, meses: [...new Set(filas.map(f => f[0]))].sort() };
-  filas.forEach(f => { (D.eq[f[1]] = D.eq[f[1]] || {})[f[0]] = { viajes: f[2], fletes: f[3], vacio: f[4], recargos: f[5], neto: f[6] }; });
+  filas.forEach(f => { const todo = COMPLETOS.includes(f[1]); (D.eq[f[1]] = D.eq[f[1]] || {})[f[0]] = { viajes: f[2], fletes: f[3], vacio: f[4], desc: Math.min(0, f[5]), recargos: Math.max(0, f[5]), neto: f[3] + f[4] + (todo ? Math.max(0, f[5]) : Math.min(0, f[5])) }; });
   const antes = $("mes").value, ultimo = D.meses.at(-1);
   $("mes").replaceChildren(...D.meses.slice().reverse().map(m => new Option(nombre(m), m)));
   $("mes").value = consultado && D.meses.includes(antes) ? antes : ultimo || "";
@@ -201,7 +205,9 @@ function consultar() {
   if (a) {
     c.append(linea("Fletes", pesos(a.fletes), "det"));
     if (a.vacio) c.append(linea("Flete vacío", pesos(a.vacio), "det"));
-    if (a.recargos) c.append(linea("Recargos y descuentos", pesos(a.recargos), "det", a.recargos < 0 ? "baja" : ""));
+    const todo = COMPLETOS.includes(e);
+    if (a.desc) c.append(todo ? linea("Descuentos (no restados)", pesos(a.desc), "det gris") : linea("Descuentos de Copec", pesos(a.desc), "det", "baja"));
+    if (a.recargos) c.append(todo ? linea("Recargos", pesos(a.recargos), "det") : linea("Recargos (no sumados)", pesos(a.recargos), "det gris"));
   }
   const [t, ct] = diferencia(a ? a.neto : null, b ? b.neto : null);
   c.append(linea(nombre(anterior(m)), b ? pesos(b.neto) : sin(anterior(m)), "fuerte"), linea("Diferencia", t, "", ct));
@@ -279,7 +285,7 @@ $("archivo").onchange = async () => {
       for (const m in suyos) { if (meses[m]) throw new Error(nombre(m) + " viene en más de un archivo."); meses[m] = suyos[m]; }
     }
     pendientes = Object.values(meses).flat();
-    $("resumen").replaceChildren(...Object.keys(meses).sort().map(m => el("li", "", nombre(m) + ": " + pesos(meses[m].reduce((s, r) => s + r[6], 0)) + " en " + meses[m].length + " equipos" + (D && D.meses.includes(m) ? " (reemplaza lo que había)" : ""))));
+    $("resumen").replaceChildren(...Object.keys(meses).sort().map(m => el("li", "", nombre(m) + ": total del Excel " + pesos(meses[m].reduce((s, r) => s + r[6], 0)) + " en " + meses[m].length + " equipos" + (D && D.meses.includes(m) ? " (reemplaza lo que había)" : ""))));
     $("revision").hidden = false;
   } catch (e) { mostrarError(e.message); }
   $("elegir").textContent = "Elegir archivo";

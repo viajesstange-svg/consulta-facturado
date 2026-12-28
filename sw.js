@@ -1,6 +1,6 @@
 // Busca siempre la versión más nueva de la app; sin internet abre la última guardada.
 // Los montos no pasan por aquí.
-const VERSION = "consulta-facturado-v1";
+const VERSION = "consulta-facturado-v3";
 const ARCHIVOS = ["./", "./manifest.webmanifest", "./icono-192.png", "./icono-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
